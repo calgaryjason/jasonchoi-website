@@ -23,7 +23,8 @@ const money = n => "$" + Math.round(n).toLocaleString("en-CA");
 const abs = p => !p ? `${SITE}/assets/jason-choi.jpg` : /^https?:/.test(p) ? p : `${SITE}/${p.replace(/^\//, "")}`;
 const isCom = l => l.type === "commercial" || !!l.category;
 
-const listings = read("data/listings.json").filter(l => (l.status === "active" || l.status === "pending") && l.id)
+const listings = read("data/listings.json").filter(l => l.id && (l.status === "active" || l.status === "pending" ||
+  (l.status === "sold" && Date.now() - Date.parse(l.soldDate || l.statusChanged || "") < 183 * 864e5)))
   .concat(read("data/ddf-listings.json").filter(l => l.id).map(l => ({ ...l, ddf: true })));
 
 const outDir = path.join(root, "listing");

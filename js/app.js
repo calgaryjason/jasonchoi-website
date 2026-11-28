@@ -186,12 +186,17 @@ function fillSelects() {
     if (v) s.value = v; });
   keepFill($("lCat"), [["all","leaseAll"],["retail-office","c.retail-office"],["restaurant","foodSpace"],["industrial","c.industrial"],["other","otherSpace"]]);
 }
+/* Recently sold (my listings): stay on the site with a SOLD badge for 6 months, then hide. */
+const SOLD_DAYS = 183;
+const soldDate = l => Date.parse(l.soldDate || l.statusChanged || "");
+const recentSold = l => l.status === "sold" && l.source === "jason" && Date.now() - soldDate(l) < SOLD_DAYS * 864e5;
+const live = l => l.status === "active" || recentSold(l);
 function sortItems(items, how) {
   const a = items.slice();
   if (how === "low") a.sort((x, y) => (x.price || x.leaseRate || 0) - (y.price || y.leaseRate || 0));
   if (how === "high") a.sort((x, y) => (y.price || y.leaseRate || 0) - (x.price || x.leaseRate || 0));
   if (how === "size") a.sort((x, y) => (y.sqft || 0) - (x.sqft || 0));
-  return a;
+  return a.filter(x => x.status !== "sold").concat(a.filter(x => x.status === "sold"));
 }
 
 /* ---------- Cards ---------- */
@@ -299,8 +304,8 @@ function renderHome() {
   const tabs = [["biz","tabBiz"],["lease","tabLease"],["inv","tabInv"],["res","tabRes"]];
   $("featTabs").innerHTML = tabs.map(([k, l]) => `<button class="${featTab === k ? "on" : ""}" data-k="${k}">${t(l)}</button>`).join("");
   $("featTabs").querySelectorAll("button").forEach(b => b.onclick = () => { featTab = b.dataset.k; renderHome(); });
-  const pick = MINE.filter(l => l.status === "active" && kind(l) === featTab);
-  $("featuredGrid").innerHTML = gridHTML(pick.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)).slice(0, 3));
+  const pick = sortItems(MINE.filter(l => live(l) && kind(l) === featTab), "");
+  $("featuredGrid").innerHTML = gridHTML(pick.sort((a, b) => ((a.status === "sold") - (b.status === "sold")) || ((b.featured ? 1 : 0) - (a.featured ? 1 : 0))).slice(0, 3));
   const nActive = MINE.filter(l => l.status === "active").length;
   $("statActive").textContent = nActive;
   $("statListings").style.display = nActive ? "" : "none"; $("statService").style.display = nActive ? "none" : "";
@@ -338,7 +343,7 @@ function renderBusiness() {
   const pr = $("bPrice").value, fr = $("bFran").value, off = $("bOffer").value, rg = $("bRegion").value, srt = $("bSort").value;
   const [pLo, pHi] = pr === "all" ? [0, Infinity] : pr.split("-").map(Number);
   const q = $("bQ").value;
-  const base = l => isBiz(l) && l.status === "active" && kwMatch(l, q) && (bizCat === "all" || bizCatOf(l) === bizCat) && (off === "all" || l.offering === off) && region(l, rg) &&
+  const base = l => isBiz(l) && live(l) && kwMatch(l, q) && (bizCat === "all" || bizCatOf(l) === bizCat) && (off === "all" || l.offering === off) && region(l, rg) &&
     (pr === "all" || (l.price && l.price >= pLo && l.price < pHi)) && (fr === "all" || (fr === "yes") === isFranchise(l));
   const f = l => base(l) && (bizSub === "all" || subOf(l) === bizSub);
   renderSubChips(MINE.concat(DDF).filter(base));
@@ -350,7 +355,7 @@ function renderBusiness() {
 function renderLeasing() {
   const cat = $("lCat").value, rg = $("lRegion").value, min = +$("lMin").value, srt = $("lSort").value;
   const q = $("lQ").value;
-  const f = l => isLease(l) && l.status === "active" && kwMatch(l, q) && region(l, rg) && (!min || (l.sqft || 0) >= min) &&
+  const f = l => isLease(l) && live(l) && kwMatch(l, q) && region(l, rg) && (!min || (l.sqft || 0) >= min) &&
     (cat === "all" || (cat === "other" ? !["retail-office","restaurant","industrial"].includes(l.category) : l.category === cat));
   $("leaseMine").innerHTML = gridHTML(sortItems(MINE.filter(f), srt));
   const d = sortItems(DDF.filter(f), srt);
@@ -362,7 +367,7 @@ function renderInvestment() {
   $("invTitle").textContent = invCat === "all" ? t("invAll") : t("c." + invCat);
   const max = +$("iMax").value, rg = $("iRegion").value, cap = +$("iCap").value, srt = $("iSort").value;
   const q = $("iQ").value;
-  const f = l => isInv(l) && l.status === "active" && kwMatch(l, q) && (invCat === "all" || l.category === invCat) && region(l, rg) && (!max || !l.price || l.price <= max) && (!cap || (l.capRate || 0) >= cap);
+  const f = l => isInv(l) && live(l) && kwMatch(l, q) && (invCat === "all" || l.category === invCat) && region(l, rg) && (!max || !l.price || l.price <= max) && (!cap || (l.capRate || 0) >= cap);
   $("invMine").innerHTML = gridHTML(sortItems(MINE.filter(f), srt));
   const d = sortItems(DDF.filter(f), srt);
   $("invDdf").innerHTML = gridHTML(d.slice(0, shown.inv)); countLine("invDdfCount", d.length);
@@ -389,7 +394,7 @@ function renderResidential() {
   $("statusChips").innerHTML = ["active","sold"].map(x => `<button class="chip ${resStatus === x ? "on" : ""}" data-s="${x}">${t(x)}</button>`).join("");
   $("typeChips").querySelectorAll(".chip").forEach(b => b.onclick = () => { resType = b.dataset.t; renderResidential(); });
   $("statusChips").querySelectorAll(".chip").forEach(b => b.onclick = () => { resStatus = b.dataset.s; renderResidential(); });
-  $("listGrid").innerHTML = gridHTML(MINE.filter(l => !isCom(l) && (resType === "all" || l.type === resType) && l.status === resStatus));
+  $("listGrid").innerHTML = gridHTML(MINE.filter(l => !isCom(l) && (resType === "all" || l.type === resType) && (resStatus === "sold" ? recentSold(l) : l.status === resStatus)));
 }
 
 
@@ -488,7 +493,7 @@ function renderDetail(id) {
     l.yearBuilt ? ["year", l.yearBuilt] : null, l.mls ? ["mls", l.mls] : null,
     l.source === "ddf" && l.listOffice ? ["listedBy", l.listOffice] : null
   ].filter(Boolean).map(r => `<tr><td>${t(r[0])}</td><td><b>${r[1]}</b></td></tr>`).join("");
-  const url = SITE.siteUrl && (l.status === "active" || l.source === "ddf") ? SITE.siteUrl.replace(/\/$/, "") + "/listing/" + l.id + "/" : (SITE.siteUrl ? SITE.siteUrl.replace(/\/$/, "") + "/" : location.href.split("#")[0]) + "#" + l.id;
+  const url = SITE.siteUrl && (live(l) || l.source === "ddf") ? SITE.siteUrl.replace(/\/$/, "") + "/listing/" + l.id + "/" : (SITE.siteUrl ? SITE.siteUrl.replace(/\/$/, "") + "/" : location.href.split("#")[0]) + "#" + l.id;
   const shareText = `${title(l) || l.address} – ${priceText(l)}`;
   w.innerHTML = `${back}
   <div class="detail">

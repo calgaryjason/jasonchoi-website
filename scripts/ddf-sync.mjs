@@ -185,7 +185,7 @@ async function checkMyListings(token) {
       const p = rows[0], st = String(p.StandardStatus || "Active").toLowerCase();
       if (l.ddfMissing) { delete l.ddfMissing; changed = true; }
       const want = /pending|under contract|conditional/.test(st) ? "pending" : /sold|closed/.test(st) ? "sold" : "active";
-      if (want !== l.status) { console.log(`${l.mls}: ${l.status} -> ${want}`); l.status = want; l.statusChanged = today; changed = true; }
+      if (want !== l.status) { console.log(`${l.mls}: ${l.status} -> ${want}`); l.status = want; l.statusChanged = today; if (want === "sold") l.soldDate = today; changed = true; }
       if (p.ListPrice && l.price && p.ListPrice !== l.price) { console.log(`${l.mls}: price ${l.price} -> ${p.ListPrice}`); l.price = p.ListPrice; changed = true; }
     } else {
       l.ddfMissing = (l.ddfMissing || 0) + 1; changed = true;
