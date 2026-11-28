@@ -12,7 +12,7 @@ content:
     list: true
     fields:
       - { name: id, label: "Listing ID (lowercase, no spaces – e.g. bowness-retail)", type: string, required: true }
-      - { name: status, label: Status, type: select, options: { values: [active, sold, private] }, default: active, description: "private = hidden from lists; only people with the direct link can see it" }
+      - { name: status, label: Status, type: select, options: { values: [active, sold, off-market, private] }, default: active, description: "off-market = hidden (set automatically when the listing leaves MLS®); private = hidden, direct link only" }
       - { name: type, label: "Property Type", type: select, options: { values: [commercial, residential, condo, townhome, land] }, default: commercial }
       - { name: category, label: "Commercial Category", type: select, options: { values: [restaurant, grocery, laundry, beauty, gas-station, hotel, liquor-store, car-wash, retail-office, industrial, land, multi-family, other-business] } }
       - { name: offering, label: "Offering", type: select, options: { values: [business, business_property, property] } }

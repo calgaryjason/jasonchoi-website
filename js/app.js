@@ -18,7 +18,7 @@ const D = {
   "cs.restaurant":["Restaurants & cafés","레스토랑, 카페"], "cs.gas-station":["Gas & convenience","주유소, 편의점"], "cs.hotel":["Hotel, motel, campground","호텔, 모텔, 캠핑장"],
   "cs.liquor-store":["Liquor stores","리커스토어"], "cs.grocery":["Grocery, convenience, Asian markets","식료품점, 편의점, 마켓"], "cs.car-wash":["Self-serve & automatic","셀프, 자동 세차"], "cs.retail-office":["Plazas, retail, office","상가, 오피스"],
   "cs.industrial":["Warehouse & shop","창고, 공장"], "cs.land":["Commercial land","상업용 토지"], "cs.multi-family":["Apartment buildings","아파트, 다가구"], "cs.other-business":["Fitness, school, auto & more","피트니스, 학원, 정비 등"],
-  sale:["For Sale","매매"], lease:["For Lease","리스"], sold:["Sold","판매 완료"], active:["Active","판매 중"],
+  sale:["For Sale","매매"], lease:["For Lease","리스"], sold:["Sold","판매 완료"], pending:["Pending","계약 진행 중"], active:["Active","판매 중"],
   "off.business":["Business Only","비즈니스만"], "off.business_property":["Business + Property","비즈니스 + 건물"], "off.property":["Property","부동산"],
   "t.all":["All","전체"], "t.residential":["House","단독 주택"], "t.condo":["Condo","콘도"], "t.townhome":["Townhome","타운하우스"], "t.land":["Land","토지"],
   tabBiz:["Business","비즈니스"], tabLease:["Lease","리스"], tabInv:["Investment","투자"], tabRes:["Residential","주거용"],
@@ -223,6 +223,7 @@ function kpiHTML(l) {
 function cardHTML(l) {
   const com = isCom(l), n = photos(l).length;
   const status = l.status === "sold" ? `<span class="badge sold">${t("sold")}</span>`
+    : l.pending ? `<span class="badge sold">${t("pending")}</span>`
     : `<span class="badge ${l.deal === "lease" ? "lease" : ""}">${t(com ? (l.deal || "sale") : "active")}</span>`;
   const typeB = com ? `<span class="badge cat-b">${t("c." + (l.category || "other-business"))}</span>` : `<span class="badge type">${t("t." + l.type)}</span>`;
   const facts = !com ? `<div class="facts">${l.beds != null ? `<span><b>${l.beds}</b> ${t("beds")}</span>` : ""}${l.baths != null ? `<span><b>${l.baths}</b> ${t("baths")}</span>` : ""}${l.sqft ? `<span><b>${num(l.sqft)}</b> ${t("sqft")}</span>` : ""}</div>` : kpiHTML(l);
@@ -253,7 +254,7 @@ const CAT_PHOTO = {   /* chosen photos per category; others are picked automatic
   "restaurant": "uploads/sold/cochrane-restaurant.jpg",
   "liquor-store": "uploads/sold/calgary-ne-liquor.jpg",
   "hotel": "uploads/sold/stettler-hotel.jpg",
-  "retail-office": "uploads/listings/new-horizon-mall-g11b-1.jpg",
+  "retail-office": "uploads/listings/new-horizon-mall-j18-1.jpg",
   "industrial": "uploads/sold/manchester-office-industrial.jpg",
   "multi-family": "uploads/sold/panorama-hills-apartment-1.jpg",
   "grocery": "uploads/listings/convenience-store-condo-eau-claire-2.jpg",
@@ -836,6 +837,7 @@ async function getJSON(url, fb) {
 (async () => {
   [MINE, DDF, SOLD, REVIEWS, RES, POCKET, MARKET] = await Promise.all([getJSON("data/listings.json", "fallback-data"), getJSON("data/ddf-listings.json", "fallback-ddf"),
     getJSON("data/sold.json", "fallback-sold"), getJSON("data/testimonials.json", "fallback-reviews"), getJSON("data/resources.json", "fallback-res"), getJSON("data/pocket.json", "fallback-pocket"), getJSON("data/market.json", "fallback-market")]);
-  MINE.forEach(l => l.source = "jason"); DDF.forEach(l => l.source = "ddf");
+  MINE.forEach(l => { l.source = "jason"; if (l.status === "pending") { l.pending = true; l.status = "active"; } }); DDF.forEach(l => l.source = "ddf");
+  const myMls = new Set(MINE.map(l => l.mls).filter(Boolean)); DDF = DDF.filter(l => !myMls.has(l.mls));
   fillSelects(); applyLang(); renderPhotos(); router();
 })();

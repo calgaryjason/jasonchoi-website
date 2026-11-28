@@ -158,30 +158,6 @@
     ]
   },
   {
-    "id": "new-horizon-mall-g11b",
-    "mls": "A2260478",
-    "type": "commercial",
-    "category": "retail-office",
-    "offering": "property",
-    "deal": "sale",
-    "featured": false,
-    "price": 59900,
-    "address": "Unit G11B, New Horizon Mall",
-    "city": "Balzac, AB",
-    "region": "alberta",
-    "sqft": 146,
-    "title_en": "Fully Developed Boutique Unit at New Horizon Mall",
-    "title_ko": "뉴 호라이즌 몰 부티크 유닛 – 인테리어 완료",
-    "desc_ko": "크로스아이언 밀스 맞은편 뉴 호라이즌 몰의 인테리어가 완료된 부티크 유닛입니다. 몰에서 가장 합리적인 가격의 완성형 유닛으로, 임대료 대신 내 공간에 투자할 수 있는 기회입니다. 새 매장이 계속 문을 열고 있으며, 대형 실내 놀이터 Sky Castle로 가족 단위 방문객이 많습니다.",
-    "status": "active",
-    "desc_en": "Stop paying rent and start building equity in your own space at New Horizon Mall! Located across from Cross Iron Mills, this area attracts shoppers from all over, making it a prime spot to become your own boss. This is the best-priced, completely developed boutique unit available in the mall, making now the perfect time to invest. With new stores opening every week and the massive Sky Castle indoor playground, New Horizon Mall is a top destination for family fun and shopping.",
-    "photos": [
-      "uploads/listings/new-horizon-mall-g11b-1.jpg",
-      "uploads/listings/new-horizon-mall-g11b-2.jpg",
-      "uploads/listings/new-horizon-mall-g11b-3.jpg"
-    ]
-  },
-  {
     "id": "sage-hill-condo-1118",
     "mls": "A2335158",
     "type": "condo",

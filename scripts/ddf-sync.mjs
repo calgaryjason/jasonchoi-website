@@ -10,7 +10,7 @@
    NOTE: Field names follow the DDF® Web API docs (https://ddfapi-docs.realtor.ca/).
    Check them once against a real response when the feed is ready.
    ========================================================= */
-import { writeFile } from "node:fs/promises";
+import { writeFile, readFile } from "node:fs/promises";
 
 const TOKEN_URL = "https://identity.crea.ca/connect/token";
 const API = "https://ddfapi.realtor.ca/odata/v1";
@@ -157,4 +157,40 @@ for (const p of raw) {
   });
 }
 await writeFile(OUT, JSON.stringify(out, null, 1));
+await checkMyListings(token);
 console.log(`Saved ${out.length} DDF listings to ${OUT}`);
+
+/* ---------- Jason's own listings (data/listings.json): automatic status check ----------
+   Each active listing with an MLS® number is looked up in DDF®.
+   - Still on DDF®: price is kept up to date.
+   - DDF® says Pending / Sold: status changes to match.
+   - Not on DDF® for 2 checks in a row (about 12 hours): status becomes "off-market" (hidden).
+     Sold, expired, terminated and conditionally sold listings all leave DDF®, so Jason can
+     change "off-market" to "sold" in Pages CMS if he wants it in the Sold section. */
+async function checkMyListings(token) {
+  const FILE = "data/listings.json";
+  const mine = JSON.parse(await readFile(FILE, "utf8"));
+  const today = new Date().toISOString().slice(0, 10);
+  let changed = false;
+  for (const l of mine) {
+    if (!l.mls || !["active", "pending"].includes(l.status)) continue;
+    let rows;
+    try {
+      const url = `${API}/Property?$filter=${encodeURIComponent(`ListingId eq '${l.mls}'`)}&$top=1`;
+      const r = await fetch(url, { headers: { Authorization: "Bearer " + token, Accept: "application/json" } });
+      if (!r.ok) { console.log(`Check skipped for ${l.mls}: HTTP ${r.status}`); continue; }
+      rows = (await r.json()).value || [];
+    } catch (e) { console.log(`Check skipped for ${l.mls}: ${e.message}`); continue; }
+    if (rows.length) {
+      const p = rows[0], st = String(p.StandardStatus || "Active").toLowerCase();
+      if (l.ddfMissing) { delete l.ddfMissing; changed = true; }
+      const want = /pending|under contract|conditional/.test(st) ? "pending" : /sold|closed/.test(st) ? "sold" : "active";
+      if (want !== l.status) { console.log(`${l.mls}: ${l.status} -> ${want}`); l.status = want; l.statusChanged = today; changed = true; }
+      if (p.ListPrice && l.price && p.ListPrice !== l.price) { console.log(`${l.mls}: price ${l.price} -> ${p.ListPrice}`); l.price = p.ListPrice; changed = true; }
+    } else {
+      l.ddfMissing = (l.ddfMissing || 0) + 1; changed = true;
+      if (l.ddfMissing >= 2) { console.log(`${l.mls}: not on MLS any more -> off-market`); l.status = "off-market"; l.statusChanged = today; delete l.ddfMissing; }
+    }
+  }
+  if (changed) { await writeFile(FILE, JSON.stringify(mine, null, 2) + "\n"); console.log("Updated data/listings.json"); }
+}
