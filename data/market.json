@@ -1,14 +1,14 @@
 {
-  "month": "2026-10",
-  "source": "CREB® Calgary Monthly Statistics, October 2026",
-  "sourceUrl": "https://www.creb.com/Housing_Statistics/documents/10_2026_Calgary_Monthly_Stats_Package.pdf",
-  "total": { "benchmark": 564200, "yoy": -0.35, "sales": 1592, "salesYoy": -15.27, "newListings": 2928, "inventory": 6173, "monthsSupply": 3.88, "dom": 43, "saleToList": 97.30 },
+  "month": "2026-11",
+  "source": "CREB® Calgary Monthly Statistics, November 2026",
+  "sourceUrl": "https://www.creb.com/Housing_Statistics/documents/11_2026_Calgary_Monthly_Stats_Package.pdf",
+  "total": { "benchmark": 559500, "yoy": 0.25, "sales": 1339, "salesYoy": -13.45, "newListings": 2063, "inventory": 5390, "monthsSupply": 4.03, "dom": 47, "saleToList": 96.94 },
   "types": [
-    { "type": "detached", "benchmark": 735100, "yoy": -0.72, "sales": 847, "monthsSupply": 3.34 },
-    { "type": "semi", "benchmark": 685200, "yoy": 0.78, "sales": 184, "monthsSupply": 3.16 },
-    { "type": "row", "benchmark": 407500, "yoy": -5.12, "sales": 241, "monthsSupply": 4.44 },
-    { "type": "apartment", "benchmark": 288800, "yoy": -7.94, "sales": 320, "monthsSupply": 5.28 }
+    { "type": "detached", "benchmark": 728600, "yoy": -0.04, "sales": 716, "monthsSupply": 3.31 },
+    { "type": "semi", "benchmark": 656800, "yoy": 1.03, "sales": 137, "monthsSupply": 3.95 },
+    { "type": "row", "benchmark": 408000, "yoy": -4.90, "sales": 220, "monthsSupply": 4.35 },
+    { "type": "apartment", "benchmark": 283400, "yoy": -8.05, "sales": 266, "monthsSupply": 5.73 }
   ],
-  "summaryEn": "Sales slowed in October, but detached homes are still a seller's market. Condos and townhomes are more balanced, which gives buyers more choice.",
-  "summaryKo": "10월 거래량은 줄었지만 단독주택은 여전히 판매자 우위 시장입니다. 콘도와 타운하우스는 균형 시장에 가까워 구매자의 선택 폭이 넓어졌습니다."
+  "summaryEn": "Sales and new listings fell in November, and the overall benchmark price was about the same as last year. Apartment and row prices were lower than a year ago.",
+  "summaryKo": "11월에는 거래량과 신규 매물이 모두 줄었고, 전체 기준 가격은 작년과 비슷했습니다. 아파트와 타운하우스 가격은 1년 전보다 낮았습니다."
 }
