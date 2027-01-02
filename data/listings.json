@@ -123,7 +123,7 @@
     "title_en": "Established Dry Cleaning Depot & Alterations – Owner Retiring",
     "title_ko": "세탁소 디포 & 옷 수선 – 소유주 은퇴로 매매",
     "desc_ko": "2005년부터 운영 중인 세탁소 디포 및 옷 수선 비즈니스로, 현 소유주가 15년 넘게 운영하다 은퇴를 위해 매매합니다. 주변에 직접 경쟁 업체가 없고 단골 고객이 많습니다. 번화한 쇼핑센터 안에 있어 유동 인구가 꾸준합니다. 1인 운영이 가능하며, 옷 수선 서비스를 늘리면 매출을 더 올릴 수 있습니다. 월 임대료 $3,142.85 (기본 임대료 $32.50/sq.ft. + 관리비, 공과금 별도), 2036년 1월까지 10년 리스 + 5년 연장 옵션.",
-    "status": "active",
+    "status": "off-market",
     "desc_en": "This established dry cleaning depot and alterations business has been operating successfully since 2005. The current owner has run the business for over 15 years and is now selling to transition into retirement. Over the years, the business has secured a highly loyal and steady customer base with the advantage of no direct competition in the immediate area. The shop is strategically situated in a busy shopping centre surrounded by high-traffic retail tenants. This prime location offers excellent visibility and generates consistent foot traffic daily. The business features simple operations that can be easily managed by a single operator. There is great potential to increase sales by expanding the alterations services, as many current customers are actively requesting it. The total monthly rent is $3,142.85, which includes a base rent of $32.50 per square foot and operating costs. Utilities are billed separately. The lease has been securely renewed for a 10-year term expiring in January 2036, and it includes an additional 5-year renewal option. This is a turnkey opportunity to acquire a stable business with low competition and simple daily management.",
     "photos": [
       "uploads/listings/dry-cleaning-depot-chestermere-1.jpg",
@@ -131,7 +131,7 @@
       "uploads/listings/dry-cleaning-depot-chestermere-3.jpg",
       "uploads/listings/dry-cleaning-depot-chestermere-4.jpg"
     ],
-    "ddfMissing": 1
+    "statusChanged": "2027-01-02"
   },
   {
     "id": "new-horizon-mall-j18",
